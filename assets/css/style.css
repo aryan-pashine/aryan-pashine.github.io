@@ -142,7 +142,7 @@ body::before {
 }
 main, .site-footer { position: relative; z-index: 1; }
 
-img { max-width: 100%; display: block; }
+img { max-width: 100%; height: auto; display: block; }
 a { color: inherit; text-decoration: none; }
 ul, dl, dd { margin: 0; padding: 0; list-style: none; }
 p, h1, h2, h3, h4, figure, blockquote { margin: 0; }
