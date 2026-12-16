@@ -14,7 +14,7 @@
   function applyTheme(theme) {
     root.setAttribute('data-theme', theme);
     if (themeToggle) themeToggle.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
-    if (themeMeta) themeMeta.setAttribute('content', theme === 'dark' ? '#12263A' : '#E5EEF5');
+    if (themeMeta) themeMeta.setAttribute('content', theme === 'dark' ? '#15110E' : '#F4EEE1');
   }
 
   applyTheme(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
@@ -94,6 +94,7 @@
     var suffix = el.getAttribute('data-suffix') || '';
     var duration = 1200;
     var startTime = null;
+    el.classList.add('is-popping');
 
     function step(timestamp) {
       if (!startTime) startTime = timestamp;
@@ -117,6 +118,56 @@
     }, { threshold: 0.6 });
 
     counters.forEach(function (el) { counterObserver.observe(el); });
+  }
+
+  /* ---------- Portrait skeleton: fade the photo in once it has loaded ---------- */
+  var portraitFrame = document.querySelector('.portrait-frame');
+  var portraitImg = portraitFrame && portraitFrame.querySelector('img');
+  if (portraitFrame && portraitImg) {
+    var markLoaded = function () { portraitFrame.classList.add('is-loaded'); };
+    if (portraitImg.complete && portraitImg.naturalWidth) markLoaded();
+    else {
+      portraitImg.addEventListener('load', markLoaded);
+      portraitImg.addEventListener('error', markLoaded);
+    }
+  }
+
+  /* ---------- Marquee: duplicate the group so the loop is seamless ---------- */
+  var marqueeTrack = document.querySelector('.marquee-track');
+  if (marqueeTrack && marqueeTrack.firstElementChild && !reduceMotion) {
+    marqueeTrack.appendChild(marqueeTrack.firstElementChild.cloneNode(true));
+  }
+
+  /* ---------- Pointer effects (fine pointers only): 3D tilt and edge glow ---------- */
+  var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  if (finePointer) {
+    document.querySelectorAll('[data-spot]').forEach(function (el) {
+      el.addEventListener('pointermove', function (e) {
+        var rect = el.getBoundingClientRect();
+        el.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+        el.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+      });
+    });
+
+    if (!reduceMotion) {
+      document.querySelectorAll('[data-tilt]').forEach(function (el) {
+        var max = el.classList.contains('work-card') ? 3 : 6;
+        el.addEventListener('pointermove', function (e) {
+          var rect = el.getBoundingClientRect();
+          var px = (e.clientX - rect.left) / rect.width - 0.5;
+          var py = (e.clientY - rect.top) / rect.height - 0.5;
+          el.classList.add('is-tilting');
+          el.style.setProperty('--ry', (px * max * 2).toFixed(2) + 'deg');
+          el.style.setProperty('--rx', (-py * max * 2).toFixed(2) + 'deg');
+        });
+        el.addEventListener('pointerleave', function () {
+          el.classList.remove('is-tilting');
+          el.style.setProperty('--rx', '0deg');
+          el.style.setProperty('--ry', '0deg');
+        });
+      });
+    }
   }
 
   /* ---------- Skills globe ---------- */
